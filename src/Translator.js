@@ -300,7 +300,10 @@ class Translator extends EventEmitter {
             : key,
           updateMissing ? defaultValue : res,
         );
-        if (keySeparator) {
+        // The flat-JSON hint only reaches the console through logger.warn, which is debug-only:
+        // without debug the extra resolve() walks the language hierarchy and namespaces again
+        // for a warning nobody sees.
+        if (keySeparator && this.logger.debug) {
           const fk = this.resolve(key, { ...opt, keySeparator: false });
           if (fk && fk.res)
             this.logger.warn(
